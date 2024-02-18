@@ -1,6 +1,6 @@
-# JSON Reader Web
+# JSON Helper Application
 
 ---
 
 # About
-A simple web JSON reader website for convenient and better JSON reading.
+A JSON helper application for convenient and better tools for JSON reading and manipulation.

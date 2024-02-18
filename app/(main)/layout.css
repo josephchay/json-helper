@@ -1,0 +1,52 @@
+.collapsible {
+  cursor: pointer;
+  position: relative;
+  padding-left: 20px;
+}
+
+.collapsible::before {
+  content: '▶';
+  color: #666;
+  display: inline-block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 14px;
+  line-height: 1;
+  padding-right: 5px;
+}
+
+.collapsible.collapsed::before {
+  content: '▼';
+}
+
+.hidden {
+  display: none;
+}
+
+.key {
+  color: rgb(59 130 246);
+  font-weight: bold;
+}
+
+.string {
+  color: rgb(34 197 94);
+  font-weight: bold;
+}
+
+.number {
+  color: rgb(249 115 22);
+  font-weight: bold;
+}
+
+.object {
+  margin-left: 20px;
+}
+
+.array {
+  margin-left: 20px;
+}
+
+.unknown {
+  color: #555;
+}
