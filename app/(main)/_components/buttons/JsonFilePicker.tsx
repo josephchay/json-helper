@@ -47,7 +47,7 @@ export const JsonFilePicker = () => {
         <div
           className="flex items-center justify-center text-center"
         >
-          <FaUpload className="hidden mr-2 lg:inline-block" />
+          <FaUpload className="mr-2 lg:hidden" />
           Upload a file
         </div>
       </label>
