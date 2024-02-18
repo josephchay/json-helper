@@ -1,25 +1,21 @@
 "use client";
 
-import { ChangeEvent } from "react";
+import { ChangeEvent, Dispatch, FC, SetStateAction } from "react";
 import { FaUpload } from "react-icons/fa";
 
-import { buildTree } from "@/utils/tree";
+type JsonFilePickerProps = {
+  setData: Dispatch<SetStateAction<any>>;
+};
 
-export const JsonFilePicker = () => {
-  function parseAndDisplayJson() {
-    const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
-    const jsonInputValue = jsonInput.value;
-
-    const jsonViewer = document.getElementById('jsonOutput') as HTMLElement;
-
+export const JsonFilePicker: FC<JsonFilePickerProps> = ({ setData }) => {
+  const parseAndDisplayJson = (jsonInputValue: string) => {
     try {
       const jsonObj = JSON.parse(jsonInputValue);
-      jsonViewer.innerHTML = '';
-      buildTree(jsonObj, jsonViewer, 'root');
+      setData(jsonObj);
     } catch (e) {
-      jsonViewer.innerHTML = '<p class="text-red-500">Invalid JSON or empty field</p>';
+      setData(null);
     }
-  }
+  };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -27,16 +23,15 @@ export const JsonFilePicker = () => {
       return;
     }
 
-    let reader = new FileReader();
+    const reader = new FileReader();
     reader.onload = function (e) {
-      const content = e.target.result;
-      const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
-      jsonInput.value = content as string;
-      parseAndDisplayJson();
+      const content = e.target?.result;
+      const jsonInputValue = content as string;
+      parseAndDisplayJson(jsonInputValue);
     };
 
     reader.readAsText(file);
-  }
+  };
 
   return (
     <>

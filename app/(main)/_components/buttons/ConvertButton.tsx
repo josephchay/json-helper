@@ -1,24 +1,19 @@
-import React from 'react';
-import { buildTree } from "@/utils/tree";
+import React, { FC } from 'react';
 
-export const ConvertButton = () => {
-  function parseAndDisplayJson() {
-    const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
-    const jsonInputValue = jsonInput.value;
+type ConvertButtonProps = {
+  setData: (data: any) => void;
+};
 
-    const jsonViewer = document.getElementById('jsonOutput') as HTMLElement;
-
-    try {
-      const jsonObj = JSON.parse(jsonInputValue);
-      jsonViewer.innerHTML = '';
-      buildTree(jsonObj, jsonViewer, 'root');
-    } catch (e) {
-      jsonViewer.innerHTML = '<p class="text-red-500">Invalid JSON or empty field</p>';
-    }
-  }
+export const ConvertButton: FC<ConvertButtonProps> = ({ setData }) => {
+  const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
 
   const handleClick = () => {
-    parseAndDisplayJson();
+    try {
+      const parsed = JSON.parse(jsonInput.value);
+      setData(parsed);
+    } catch (e) {
+      setData(null);
+    }
   };
 
   return (
@@ -30,5 +25,3 @@ export const ConvertButton = () => {
     </button>
   );
 };
-
-export default ConvertButton;

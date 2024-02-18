@@ -1,24 +1,26 @@
 "use client";
 
+import { FC } from "react";
+
 type LegendItemProps = {
   name: string;
   color: string;
 }
 
-export const LegendItem = ({
+export const LegendItem: FC<LegendItemProps> = ({
   name,
   color,
-}: LegendItemProps) => {
+}) => {
   return (
     <div
       className="flex items-center justify-center gap-2"
     >
       <div
-        className={ `bg-${ color }-500 w-5 h-5 rounded-sm` }
+        className={ `bg-${ color } w-5 h-5 rounded-md` }
       >
       </div>
       <p
-        className="text-xs font-medium text-gray-600 capitalize"
+        className="text-md font-medium text-gray-600 capitalize"
       >
         { name }
       </p>

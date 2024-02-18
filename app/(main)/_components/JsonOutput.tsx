@@ -1,12 +1,32 @@
-"use client";
+import React, { useState, useEffect } from 'react';
+import { JsonViewTree } from "@/app/(main)/_components/JsonViewTree";
 
-export const JsonOutput = () => {
+type JsonOutputProps = {
+  data: any;
+}
+
+const JsonOutput: React.FC<JsonOutputProps> = ({ data }) => {
   return (
     <div
       id="jsonOutput"
       className="custom-scroll w-5/6 lg:w-[600px] h-[600px] p-4 bg-slate-100 border-gray-600 outline-none rounded-lg resize-none overflow-scroll"
     >
-
+      {
+        data ? (
+          <JsonViewTree
+            data={ data }
+            keyName="root"
+          />
+        ) : (
+          <div
+            className="text-red-500"
+          >
+            Invalid JSON or no data
+          </div>
+        )
+      }
     </div>
   );
 }
+
+export { JsonOutput };
