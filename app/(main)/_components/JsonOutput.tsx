@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { JsonViewTree } from "@/app/(main)/_components/JsonViewTree";
+import { JsonViewTree } from './JsonViewTree';
 
 type JsonOutputProps = {
   data: any;
