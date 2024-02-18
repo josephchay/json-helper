@@ -1,13 +1,13 @@
-import React, { FC } from 'react';
+import { FC } from 'react';
 
 type ConvertButtonProps = {
   setData: (data: any) => void;
 };
 
 export const ConvertButton: FC<ConvertButtonProps> = ({ setData }) => {
-  const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
-
   const handleClick = () => {
+    const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
+
     try {
       const parsed = JSON.parse(jsonInput.value);
       setData(parsed);

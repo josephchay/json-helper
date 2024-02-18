@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import {FC, useState} from 'react';
 
 type JsonViewTreeProps = {
   data: any;
@@ -15,7 +15,7 @@ const getType = (value: any): string => {
   return 'unknown';
 };
 
-const JsonViewTree: React.FC<JsonViewTreeProps> = ({ data, keyName }) => {
+const JsonViewTree: FC<JsonViewTreeProps> = ({ data, keyName }) => {
   const [collapsed, setCollapsed] = useState<boolean>(false);
 
   const handleToggle = (): void => {

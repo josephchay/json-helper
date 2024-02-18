@@ -11,7 +11,7 @@ import { LegendItem } from "@/app/(main)/_components/legends/LegendItem";
 import { ConvertButton } from "@/app/(main)/_components/buttons/ConvertButton";
 
 export default function Home() {
-  const [jsonData, setJsonData] = useState<any>(null);
+  const [jsonData, setJsonData] = useState<any>('');
 
   return (
     <>
