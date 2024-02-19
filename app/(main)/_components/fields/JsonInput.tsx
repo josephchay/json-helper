@@ -1,14 +1,6 @@
 "use client";
 
-import { FC } from "react";
-
-type JsonInputProps = {
-  data: any;
-};
-
-export const JsonInput: FC<JsonInputProps> = ({
-  data,
-}) => {
+export const JsonInput = () => {
   return (
     <>
       <textarea

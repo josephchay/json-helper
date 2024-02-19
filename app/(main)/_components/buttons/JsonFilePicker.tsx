@@ -15,6 +15,9 @@ export const JsonFilePicker: FC<JsonFilePickerProps> = ({ setData }) => {
     } catch (e) {
       setData(null);
     }
+
+    const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
+    jsonInput.value = jsonInputValue;
   };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {

@@ -53,7 +53,7 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({ data, keyName }) => {
       return (
         <div
           key={ key }
-          className="flex gap-2 items-center"
+          className="flex gap-2 items-start"
         >
           <span
             className="text-blue-500 font-bold"
