@@ -1,17 +1,17 @@
 .collapsible {
-  cursor: pointer;
   position: relative;
   padding-left: 20px;
 }
 
 .collapsible::before {
   content: '▼';
-  color: #666;
+  color: #888;
   display: inline-block;
   position: absolute;
   left: 0;
-  top: 0;
-  font-size: 14px;
+  top: 50%;
+  transform: translate(0, -50%);
+  font-size: 12px;
   line-height: 1;
   padding-right: 5px;
 }

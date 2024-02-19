@@ -1,6 +1,6 @@
 "use client";
 
-import {FC, useState} from 'react';
+import { FC, useState } from 'react';
 
 type JsonViewTreeProps = {
   data: any;
@@ -24,16 +24,27 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({ data, keyName }) => {
 
   const renderTree = (obj: any, key: string): JSX.Element => {
     if (typeof obj === 'object' && obj !== null) {
+      const itemCount = Object.keys(obj).length;
+
       return (
         <div
           key={ key }
         >
-          <span
-            className={ `text-blue-500 font-bold collapsible ${collapsed ? 'collapsed' : ''}` }
+          <div
+            className="hover:bg-gray-200 rounded-md px-2 cursor-pointer"
             onClick={ handleToggle }
           >
+            <span
+              className={ `text-blue-500 font-bold collapsible ${collapsed ? 'collapsed' : ''}` }
+            >
             { key }:
           </span>
+            <span
+              className="text-gray-600 font-medium ml-2 tracking-widest"
+            >
+            { getType(obj) === 'array' ? `[${ itemCount }]` : `{${ itemCount }}` }
+          </span>
+          </div>
           <div
             className={ `${collapsed ? 'hidden' : 'block' } ${(Array.isArray(obj) ? 'array' : 'object')}`}
           >
@@ -53,7 +64,7 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({ data, keyName }) => {
       return (
         <div
           key={ key }
-          className="flex gap-2 items-start"
+          className="flex gap-2 items-start hover:bg-gray-200 rounded-md px-2"
         >
           <span
             className="text-blue-500 font-bold"
