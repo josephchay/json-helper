@@ -32,9 +32,7 @@ export default function Home() {
       <div
         className="flex flex-col p-6 items-center justify-center gap-4 lg:flex-row"
       >
-        <JsonInput
-          data={ jsonData }
-        />
+        <JsonInput />
         <ButtonsWrapper>
           <ConvertButton
             setData={ setJsonData }
