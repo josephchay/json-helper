@@ -20,7 +20,7 @@ export const LegendItem: FC<LegendItemProps> = ({
       >
       </div>
       <p
-        className="text-md font-medium text-gray-600 capitalize"
+        className="text-[.9rem] font-medium text-gray-600 capitalize"
       >
         { name }
       </p>

@@ -2,49 +2,51 @@
 
 import { useState } from "react";
 
+import { jsonDataInterface } from "@/interfaces/jsonDataInterface";
 import { JsonInput } from "@/app/(main)/_components/fields/JsonInput";
-import { ButtonsWrapper } from "@/app/(main)/_components/buttons/ButtonsWrapper";
-import { JsonFilePicker } from "@/app/(main)/_components/buttons/JsonFilePicker";
-import { JsonOutput } from "@/app/(main)/_components/JsonOutput";
+import { JsonOutput } from "@/app/(main)/_components/fields/JsonOutput";
 import { Legend } from "@/app/(main)/_components/legends/Legend";
 import { LegendItem } from "@/app/(main)/_components/legends/LegendItem";
-import { ConvertButton } from "@/app/(main)/_components/buttons/ConvertButton";
+import { JsonFieldWrapper } from "@/app/(main)/_components/fields/JsonFieldWrapper";
+import { Protocol } from "@/app/(main)/_components/Protocol";
 
 export default function Home() {
-  const [jsonData, setJsonData] = useState<any>('');
+  const [jsonData, setJsonData] = useState<jsonDataInterface>({
+    original: '',
+    duplicate: '',
+  });
 
   return (
     <>
-      <Legend>
-        <LegendItem
-          name="key"
-          color="blue"
-        />
-        <LegendItem
-          name="string"
-          color="green"
-        />
-        <LegendItem
-          name="number"
-          color="orange"
-        />
-      </Legend>
-      <div
-        className="flex flex-col p-6 items-center justify-center gap-4 lg:flex-row"
-      >
-        <JsonInput />
-        <ButtonsWrapper>
-          <ConvertButton
-            setData={ setJsonData }
+      <Protocol>
+        <Legend>
+          <LegendItem
+            name="key"
+            color="blue"
           />
-          <JsonFilePicker
-            setData={ setJsonData }
+          <LegendItem
+            name="string"
+            color="green"
           />
-        </ButtonsWrapper>
-        <JsonOutput
+          <LegendItem
+            name="number"
+            color="yellow"
+          />
+          <LegendItem
+            name="array Index / (root)"
+            color="red"
+          />
+        </Legend>
+      </Protocol>
+      <JsonFieldWrapper>
+        <JsonInput
           data={ jsonData }
+          setData={ setJsonData }
         />
-      </div>
+        <JsonOutput
+          data={ jsonData.duplicate }
+        />
+      </JsonFieldWrapper>
     </>
   );
 }

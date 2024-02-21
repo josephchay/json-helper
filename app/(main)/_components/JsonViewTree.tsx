@@ -1,83 +1,152 @@
 "use client";
 
-import { FC, useState } from 'react';
-
-type JsonViewTreeProps = {
-  data: any;
-  keyName: string;
-};
+import { FC, useRef, useState, MouseEvent } from 'react';
 
 const getType = (value: any): string => {
-  if (typeof value === 'string') return 'text-green-500 font-bold';
-  if (typeof value === 'number') return 'text-orange-500 font-bold';
+  if (typeof value === 'string') return 'string';
+  if (typeof value === 'number') return 'number';
   if (Array.isArray(value)) return 'array';
   if (typeof value === 'object' && value !== null) return 'object';
   return 'unknown';
 };
 
-const JsonViewTree: FC<JsonViewTreeProps> = ({ data, keyName }) => {
+type JsonViewTreeProps = {
+  data: any;
+  keyName: string;
+  isRoot?: boolean;
+  parentType?: string;
+  editable?: boolean;
+  codify?: {
+    enabled: boolean;
+    options: {
+      minified: boolean;
+    };
+  };
+  indent: number;
+};
+
+const JsonViewTree: FC<JsonViewTreeProps> = ({
+  data,
+  keyName,
+  isRoot = false,
+  parentType = null,
+  editable = false,
+  codify = {
+    enabled: false,
+    options: {
+      minified: false
+    }
+  },
+  indent,
+}) => {
+  const nodeRef = useRef<HTMLDivElement>(null)
+  const nodeKeyRef = useRef<HTMLDivElement>(null);
+
   const [collapsed, setCollapsed] = useState<boolean>(false);
 
-  const handleToggle = (): void => {
-    setCollapsed((prevCollapsed) => !prevCollapsed);
+  const handleNodeToggle = (event: MouseEvent<HTMLDivElement>) => {
+    if (nodeKeyRef.current && !nodeKeyRef.current.contains(event.target as Node)) {
+      setCollapsed((prevCollapsed) => !prevCollapsed);
+    }
   };
 
   const renderTree = (obj: any, key: string): JSX.Element => {
-    if (typeof obj === 'object' && obj !== null) {
-      const itemCount = Object.keys(obj).length;
+    const objType = getType(obj);
+    const isParentArray = parentType === 'array';
 
+    if (codify.enabled) {
       return (
-        <div
-          key={ key }
-        >
-          <div
-            className="hover:bg-gray-200 rounded-md px-2 cursor-pointer"
-            onClick={ handleToggle }
-          >
-            <span
-              className={ `text-blue-500 font-bold collapsible ${collapsed ? 'collapsed' : ''}` }
-            >
-            { key }:
-          </span>
-            <span
-              className="text-gray-600 font-medium ml-2 tracking-widest"
-            >
-            { getType(obj) === 'array' ? `[${ itemCount }]` : `{${ itemCount }}` }
-          </span>
-          </div>
-          <div
-            className={ `${collapsed ? 'hidden' : 'block' } ${(Array.isArray(obj) ? 'array' : 'object')}`}
-          >
-            {
-              Object.entries(obj).map(([childKey, childValue]) => (
-                <JsonViewTree
-                  key={ childKey }
-                  data={ childValue }
-                  keyName={ childKey }
-                />
-              ))
-            }
-          </div>
-        </div>
-      );
+        <pre>
+          <code>
+            { codify.options.minified ? JSON.stringify(data) : JSON.stringify(data, null, indent) }
+          </code>
+        </pre>
+      )
     } else {
-      return (
-        <div
-          key={ key }
-          className="flex gap-2 items-start hover:bg-gray-200 rounded-md px-2"
-        >
-          <span
-            className="text-blue-500 font-bold"
+      if (typeof obj === 'object' && obj !== null) {
+        const itemCount = Object.keys(obj).length;
+        const isArray = getType(obj) === 'array';
+
+        return (
+          <div
+            key={ key }
+            className="w-fit"
           >
-            { key }:
-          </span>
-          <span
-            className={ getType(obj) }
+            <div
+              ref={ nodeRef }
+              className="flex hover:bg-gray-200 rounded-md px-2 cursor-pointer"
+              onClick={ handleNodeToggle }
+            >
+              <div
+                ref={ nodeKeyRef }
+                className={`flex outline-gray-400 outline-offset-2 caret-gray-500 font-bold collapsible cursor-text
+                      ${collapsed ? 'collapsed' : ''}
+                      ${!isRoot && !isParentArray ? 'text-blue-500' : 'text-red-500'} `}
+                contentEditable={ editable && !isRoot && !isParentArray }
+              >
+                <span>
+
+                </span>
+                { key }
+                <div
+                  contentEditable={ false }
+                >
+                  :
+                </div>
+              </div>
+              <div
+                className="text-gray-400/50 font-medium ml-2 tracking-widest"
+              >
+                { isArray ? `[${itemCount}]` : `{${itemCount}}` }
+              </div>
+            </div>
+            <div
+              className={`${collapsed ? 'hidden' : 'block'} ${(Array.isArray(obj) ? 'array' : 'object')}`}
+            >
+              {
+                Object.entries(obj).map(([childKey, childValue]) => (
+                  <JsonViewTree
+                    key={ childKey }
+                    data={ childValue }
+                    keyName={ childKey }
+                    parentType={ isArray ? 'array' : 'object' }
+                    editable={ editable }
+                    codify={ codify }
+                    indent={ indent }
+                  />
+                ))
+              }
+            </div>
+          </div>
+        );
+      }
+    else
+      {
+        return (
+          <div
+            key={ key }
+            className="flex gap-2 items-start hover:bg-gray-200 rounded-md px-2"
           >
-            { obj }
-          </span>
-        </div>
-      );
+            <div
+              contentEditable={ editable }
+              className="flex outline-gray-400 outline-offset-2 caret-gray-500 text-blue-500 font-bold"
+            >
+              { key }
+              <div
+                contentEditable={ false }
+              >
+                :
+              </div>
+            </div>
+            <div
+              contentEditable={ editable }
+              className={`${objType} outline-gray-400 outline-offset-2 caret-gray-500`}
+            >
+              { obj }
+            </div>
+          </div>
+        );
+      }
     }
   };
 
