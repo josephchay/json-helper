@@ -4,19 +4,23 @@ import { FC, useState } from 'react';
 import { FaBookOpen, FaCode, FaCopy, FaFileDownload, FaIndent, FaLess } from "react-icons/fa";
 
 import { formattedDateNow } from "@/utils/dates";
+import { stringifyJSON } from "@/utils/json";
 import { TooltipButton } from "@/app/(main)/_components/tooltips/TooltipButton";
 import { JsonView } from "@/app/(main)/_components/fields/JsonView";
 import { TooltipWrapper } from "@/app/(main)/_components/tooltips/TooltipWrapper";
 import { CopyTooltipButton } from "@/app/(main)/_components/tooltips/CopyTooltipButton";
+import { selectedTreeNodesInterface } from "@/interfaces/selectedTreeNodesInterface";
 
 const indents = [1, 2, 3, 4, 5, 6, 8, 10];
 
 type JsonOutputProps = {
   data: string;
+  selectedNodeTypes: selectedTreeNodesInterface;
 }
 
 const JsonOutput: FC<JsonOutputProps> = ({
   data,
+  selectedNodeTypes,
 }) => {
   const [previewing, setPreviewing] = useState<boolean>(false);
   const [indentIndex, setIndentIndex] = useState<number>(1);
@@ -58,7 +62,7 @@ const JsonOutput: FC<JsonOutputProps> = ({
             <>
               <CopyTooltipButton
                 icon={ <FaCopy /> }
-                data={ JSON.stringify(data, null, indents[indentIndex]) }
+                data={ stringifyJSON(data, indents[indentIndex], minified) }
               />
               {
                 !minified ?
@@ -99,6 +103,7 @@ const JsonOutput: FC<JsonOutputProps> = ({
         },
       }}
       indent={ indents[indentIndex] }
+      selectedNodeTypes={ selectedNodeTypes }
     />
   );
 }

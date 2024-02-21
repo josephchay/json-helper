@@ -8,7 +8,9 @@ type ProtocolProps = {
 
 export const Protocol: FC<ProtocolProps> = ({ children }) => {
   return (
-    <div>
+    <div
+      className="flex flex-col items-center justify-center"
+    >
       { children }
     </div>
   )

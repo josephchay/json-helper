@@ -1,6 +1,8 @@
 "use client";
 
 import { FC, useRef, useState, MouseEvent } from 'react';
+import { selectedTreeNodesInterface } from "@/interfaces/selectedTreeNodesInterface";
+import { stringifyJSON } from "@/utils/json";
 
 const getType = (value: any): string => {
   if (typeof value === 'string') return 'string';
@@ -23,6 +25,7 @@ type JsonViewTreeProps = {
     };
   };
   indent: number;
+  selectedNodeTypes: selectedTreeNodesInterface;
 };
 
 const JsonViewTree: FC<JsonViewTreeProps> = ({
@@ -38,9 +41,11 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
     }
   },
   indent,
+  selectedNodeTypes,
 }) => {
   const nodeRef = useRef<HTMLDivElement>(null)
   const nodeKeyRef = useRef<HTMLDivElement>(null);
+  const nodeKeyArrowRef = useRef<HTMLSpanElement>(null);
 
   const [collapsed, setCollapsed] = useState<boolean>(false);
 
@@ -58,7 +63,7 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
       return (
         <pre>
           <code>
-            { codify.options.minified ? JSON.stringify(data) : JSON.stringify(data, null, indent) }
+            { stringifyJSON(data, indent, codify.options.minified) }
           </code>
         </pre>
       )
@@ -79,23 +84,35 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
             >
               <div
                 ref={ nodeKeyRef }
-                className={`flex outline-gray-400 outline-offset-2 caret-gray-500 font-bold collapsible cursor-text
+                className={`relative flex word-wrap-break word-break-all outline-gray-400 outline-offset-2 caret-gray-500 font-bold collapsible cursor-text
                       ${collapsed ? 'collapsed' : ''}
-                      ${!isRoot && !isParentArray ? 'text-blue-500' : 'text-red-500'} `}
+                      ${
+                        !isRoot && !isParentArray
+                          ? selectedNodeTypes.key
+                            ? 'text-blue-500'
+                            : 'text-gray-400/50'
+                          : selectedNodeTypes.arrayIndexing
+                            ? 'text-red-500'
+                            : 'text-gray-400/50'
+                      } transition-all`}
                 contentEditable={ editable && !isRoot && !isParentArray }
               >
-                <span>
-
+                <span
+                  ref={ nodeKeyArrowRef }
+                  className="arrow-indicator cursor-pointer"
+                >
+                  { collapsed ? '▶' : '▼' }
                 </span>
                 { key }
-                <div
-                  contentEditable={ false }
+                <span
+                  className="colon"
                 >
-                  :
-                </div>
+                </span>
               </div>
               <div
-                className="text-gray-400/50 font-medium ml-2 tracking-widest"
+                className={`text-gray-400/50 font-medium ml-4 tracking-widest
+                      ${ selectedNodeTypes.itemCount ? 'text-gray-700' : 'text-gray-400/50'
+                } transition-all`}
               >
                 { isArray ? `[${itemCount}]` : `{${itemCount}}` }
               </div>
@@ -113,6 +130,7 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
                     editable={ editable }
                     codify={ codify }
                     indent={ indent }
+                    selectedNodeTypes={ selectedNodeTypes }
                   />
                 ))
               }
@@ -128,19 +146,38 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
             className="flex gap-2 items-start hover:bg-gray-200 rounded-md px-2"
           >
             <div
-              contentEditable={ editable }
-              className="flex outline-gray-400 outline-offset-2 caret-gray-500 text-blue-500 font-bold"
+              contentEditable={ editable && !isParentArray }
+              className={`relative flex word-wrap-break word-break-all word-wrap-break word-break-all outline-gray-400 outline-offset-2 caret-gray-500 text-blue-500 font-bold
+                  ${
+                    !isParentArray
+                      ? selectedNodeTypes.key
+                        ? 'text-blue-500'
+                        : 'text-gray-400/50'
+                      : selectedNodeTypes.arrayIndexing
+                        ? 'text-red-500'
+                        : 'text-gray-400/50'
+                    } transition-all`}
             >
               { key }
-              <div
-                contentEditable={ false }
+              <span
+                className="colon"
               >
-                :
-              </div>
+              </span>
             </div>
             <div
               contentEditable={ editable }
-              className={`${objType} outline-gray-400 outline-offset-2 caret-gray-500`}
+              className={`${objType} font-bold word-wrap-break word-break-all outline-gray-400 outline-offset-2 caret-gray-500 ml-2
+                  ${
+                    objType === 'string'
+                      ? selectedNodeTypes.string
+                        ? 'text-green-500'
+                        : 'text-gray-400/50'
+                      : objType === 'number'
+                        ? selectedNodeTypes.number
+                          ? 'text-yellow-500'
+                          : 'text-gray-400/50'
+                      : 'text-gray-400/50'
+                  } transition-all`}
             >
               { obj }
             </div>
