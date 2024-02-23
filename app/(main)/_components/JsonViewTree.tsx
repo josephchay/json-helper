@@ -1,8 +1,11 @@
 "use client";
 
-import { FC, useRef, useState, MouseEvent } from 'react';
+import { FC, useRef, useState, MouseEvent, FormEvent } from 'react';
+import { FaMinus, FaPlus } from "react-icons/fa";
+
 import { selectedTreeNodesInterface } from "@/interfaces/selectedTreeNodesInterface";
 import { stringifyJSON } from "@/utils/json";
+import { now } from "@/utils/dates";
 
 const getType = (value: any): string => {
   if (typeof value === 'string') return 'string';
@@ -13,8 +16,10 @@ const getType = (value: any): string => {
 };
 
 type JsonViewTreeProps = {
-  data: any;
+  data: any;  // the duplicated original data acting as the template.
+  setData: (data: any) => void;
   keyName: string;
+  valueName: any;
   isRoot?: boolean;
   parentType?: string;
   editable?: boolean;
@@ -26,11 +31,15 @@ type JsonViewTreeProps = {
   };
   indent: number;
   selectedNodeTypes: selectedTreeNodesInterface;
+  keyPath: string;
 };
 
+let iiii = 0;
 const JsonViewTree: FC<JsonViewTreeProps> = ({
   data,
+  setData,
   keyName,
+  valueName,
   isRoot = false,
   parentType = null,
   editable = false,
@@ -42,10 +51,12 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
   },
   indent,
   selectedNodeTypes,
+  keyPath,
 }) => {
   const nodeRef = useRef<HTMLDivElement>(null)
   const nodeKeyRef = useRef<HTMLDivElement>(null);
   const nodeKeyArrowRef = useRef<HTMLSpanElement>(null);
+  const nodeValueRef = useRef<HTMLDivElement>(null);
 
   const [collapsed, setCollapsed] = useState<boolean>(false);
 
@@ -54,6 +65,99 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
       setCollapsed((prevCollapsed) => !prevCollapsed);
     }
   };
+
+  const handleKeyChange = (event: FormEvent<HTMLDivElement>) => {
+    updateDataKey(keyPath, event.currentTarget.textContent || '' );
+  };
+
+  const handleValueChange = (event: FormEvent<HTMLDivElement>, datatype: string | number) => {
+    updateDataValue(keyPath, event.currentTarget.textContent || '');
+  };
+
+  const updateDataKey = (keyPath: string, value: string | number) => {
+
+  };
+
+  const updateDataValue = (keyPath: string, value: string | number) => {
+    const keys = keyPath.split('.');
+
+    let currentObj = data;
+
+    for (let i = 0; i < keys.length - 1; i++) {
+      const key = keys[i];
+
+      if (currentObj[key] === undefined) {
+        // console.error(`Invalid key path: ${keyPath}. Key "${key}" not found.`);
+        return data;
+      }
+
+      currentObj = currentObj[key];
+    }
+
+    const lastKey = keys[keys.length - 1];
+    currentObj[lastKey] = value;
+  };
+
+  const addItem = (event: any, isArray: boolean) => {
+    const value = event.currentTarget.textContent || '';
+    const keys = keyPath.split('.');
+
+    let currentObj = data;
+
+    for (let i = 0; i < keys.length - 1; i++) {
+      const key = keys[i];
+
+      if (currentObj[key] === undefined) {
+        // console.error(`Invalid key path: ${path}. Key "${key}" not found.`);
+        return data;
+      }
+
+      currentObj = currentObj[key];
+    }
+
+    const lastKey = keys[keys.length - 1];
+
+    if (currentObj[lastKey] !== undefined) {
+      if (isArray) {
+        currentObj[lastKey].push(value);
+      } else {
+        currentObj[lastKey][`property_${now()}`] = value;
+      }
+    }
+
+    setData((prevData: any) => ({
+      ...prevData,
+      duplicate: data
+    }));
+  }
+
+  const minusItem = (event: any) => {
+    const keys = keyPath.split('.');
+
+    let currentObj = data;
+
+    for (let i = 0; i < keys.length - 1; i++) {
+      const key = keys[i];
+
+      if (currentObj[key] === undefined) {
+        // console.error(`Invalid key path: ${path}. Key "${key}" not found.`);
+        return data;
+      }
+
+      currentObj = currentObj[key];
+    }
+
+    const lastKey = keys[keys.length - 1];
+
+    if (currentObj[lastKey] !== undefined) {
+      delete currentObj[lastKey]
+    }
+
+    setData((prevData: any) => ({
+      ...prevData,
+      duplicate: data
+    }));
+  }
 
   const renderTree = (obj: any, key: string): JSX.Element => {
     const objType = getType(obj);
@@ -75,46 +179,77 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
         return (
           <div
             key={ key }
-            className="w-fit"
+            className="w-fit my-1"
           >
             <div
-              ref={ nodeRef }
-              className="flex hover:bg-gray-200 rounded-md px-2 cursor-pointer"
-              onClick={ handleNodeToggle }
+              className="flex items-center group/node-row"
             >
               <div
-                ref={ nodeKeyRef }
-                className={`relative flex word-wrap-break word-break-all outline-gray-400 outline-offset-2 caret-gray-500 font-bold collapsible cursor-text
-                      ${collapsed ? 'collapsed' : ''}
-                      ${
-                        !isRoot && !isParentArray
-                          ? selectedNodeTypes.key
-                            ? 'text-blue-500'
-                            : 'text-gray-400/50'
-                          : selectedNodeTypes.arrayIndexing
-                            ? 'text-red-500'
-                            : 'text-gray-400/50'
-                      } transition-all`}
-                contentEditable={ editable && !isRoot && !isParentArray }
+                ref={ nodeRef }
+                className="flex group/node hover:bg-gray-200 rounded-md px-2 cursor-pointer"
+                onClick={ handleNodeToggle }
               >
                 <span
                   ref={ nodeKeyArrowRef }
-                  className="arrow-indicator cursor-pointer"
+                  className="text-gray-400/50 group-hover/node:text-gray-500 transition-all"
                 >
                   { collapsed ? '▶' : '▼' }
                 </span>
-                { key }
-                <span
-                  className="colon"
+                <div
+                  ref={ nodeKeyRef }
+                  contentEditable={ editable && !isRoot && !isParentArray }
+                  suppressContentEditableWarning={ true }
+                  onInput={ (event) => handleKeyChange(event) }
+                  className={`relative flex word-wrap-break word-break-all outline-gray-400 outline-offset-2 caret-gray-500 ml-1 font-bold collapsible cursor-text
+                            empty:before:content-['(empty)'] empty:before:text-gray-400/50
+                            ${collapsed ? 'collapsed' : ''}
+                            ${
+                              !isRoot && !isParentArray
+                                ? selectedNodeTypes.key
+                                  ? 'text-blue-500'
+                                  : 'text-gray-400/50'
+                                : selectedNodeTypes.arrayIndexing
+                                  ? 'text-red-500'
+                                  : 'text-gray-400/50'
+                            } transition-all cursor-text`}
                 >
-                </span>
+                  { key }
+                  <span
+                    className="colon"
+                  >
+                  </span>
+                </div>
+                <div
+                  className={ `flex gap-2 items-center justify-center text-gray-400/50 font-medium ml-4 tracking-widest
+                            ${ selectedNodeTypes.itemCount
+                                ? 'text-gray-700'
+                                : 'text-gray-400/50'
+                            } transition-all` }
+                >
+                  <p>
+                    { isArray ? `[${itemCount}]` : `{${itemCount}}` }
+                  </p>
+                </div>
               </div>
               <div
-                className={`text-gray-400/50 font-medium ml-4 tracking-widest
-                      ${ selectedNodeTypes.itemCount ? 'text-gray-700' : 'text-gray-400/50'
-                } transition-all`}
+                className="group-hover/node-row:flex hidden gap-2 ml-1"
               >
-                { isArray ? `[${itemCount}]` : `{${itemCount}}` }
+                <div
+                  className="flex h-[20px] w-[20px] items-center justify-center text-sm rounded-md bg-gray-300 text-gray-600 cursor-pointer"
+                  onClick={ (event) => addItem(event, isArray) }
+                >
+                  <FaPlus
+                    size={ 8 }
+                  />
+                </div>
+                <div
+                  className="flex h-[20px] w-[20px] items-center justify-center text-sm rounded-md bg-gray-300 text-gray-600 cursor-pointer"
+                  onClick={ (event) => minusItem(event) }
+                >
+                  <FaMinus
+                    size={ 8 }
+                  />
+                </div>
               </div>
             </div>
             <div
@@ -124,62 +259,87 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
                 Object.entries(obj).map(([childKey, childValue]) => (
                   <JsonViewTree
                     key={ childKey }
-                    data={ childValue }
+                    data={ data }
+                    setData={ setData }
                     keyName={ childKey }
+                    valueName={ childValue }
                     parentType={ isArray ? 'array' : 'object' }
                     editable={ editable }
                     codify={ codify }
                     indent={ indent }
                     selectedNodeTypes={ selectedNodeTypes }
+                    keyPath={ `${isRoot ? '' : `${keyPath}.`}${childKey}` }
                   />
                 ))
               }
             </div>
           </div>
         );
-      }
-    else
-      {
+      } else {
         return (
           <div
             key={ key }
-            className="flex gap-2 items-start hover:bg-gray-200 rounded-md px-2"
+            className="flex items-center group/property-row my-1"
           >
             <div
-              contentEditable={ editable && !isParentArray }
-              className={`relative flex word-wrap-break word-break-all word-wrap-break word-break-all outline-gray-400 outline-offset-2 caret-gray-500 text-blue-500 font-bold
-                  ${
-                    !isParentArray
-                      ? selectedNodeTypes.key
-                        ? 'text-blue-500'
-                        : 'text-gray-400/50'
-                      : selectedNodeTypes.arrayIndexing
-                        ? 'text-red-500'
-                        : 'text-gray-400/50'
-                    } transition-all`}
+              className="flex hover:bg-gray-200 rounded-md px-2 gap-2"
             >
-              { key }
-              <span
-                className="colon"
+              <div
+                ref={ nodeKeyRef }
+                contentEditable={ editable && !isParentArray }
+                suppressContentEditableWarning={ true }
+                onInput={ (event) => handleKeyChange(event) }
+                className={ `relative flex word-wrap-break word-break-all word-wrap-break word-break-all text-nowrap outline-gray-400 outline-offset-2 caret-gray-500 text-blue-500 font-bold
+                  empty:before:content-['(empty)'] empty:before:text-gray-400/50
+                  ${
+                  !isParentArray
+                    ? selectedNodeTypes.key
+                      ? 'text-blue-500'
+                      : 'text-gray-400/50'
+                    : selectedNodeTypes.arrayIndexing
+                      ? 'text-red-500'
+                      : 'text-gray-400/50'
+                } transition-all cursor-text` }
               >
-              </span>
+                { key }
+                <span
+                  className="colon"
+                >
+                </span>
+              </div>
+              <div
+                ref={ nodeValueRef }
+                contentEditable={ editable }
+                suppressContentEditableWarning={ true }
+                onInput={ (event) => handleValueChange(event, getType(obj)) }
+                className={ `${objType} font-bold word-wrap-break word-break-all outline-gray-400 outline-offset-2 caret-gray-500 ml-2
+                  empty:before:content-['(empty)'] empty:before:text-gray-400/50
+                  ${
+                  objType === 'string'
+                    ? selectedNodeTypes.string
+                      ? 'text-green-500'
+                      : 'text-gray-400/50'
+                    : objType === 'number'
+                      ? selectedNodeTypes.number
+                        ? 'text-yellow-500'
+                        : 'text-gray-400/50'
+                      : 'text-gray-400/50'
+                } transition-all cursor-text` }
+              >
+                { obj }
+              </div>
             </div>
             <div
-              contentEditable={ editable }
-              className={`${objType} font-bold word-wrap-break word-break-all outline-gray-400 outline-offset-2 caret-gray-500 ml-2
-                  ${
-                    objType === 'string'
-                      ? selectedNodeTypes.string
-                        ? 'text-green-500'
-                        : 'text-gray-400/50'
-                      : objType === 'number'
-                        ? selectedNodeTypes.number
-                          ? 'text-yellow-500'
-                          : 'text-gray-400/50'
-                      : 'text-gray-400/50'
-                  } transition-all`}
+              className="group-hover/property-row:flex hidden gap-2 ml-1"
             >
-              { obj }
+              <div
+                className="flex h-[20px] w-[20px] items-center justify-center text-sm rounded-md bg-gray-300 text-gray-600 cursor-pointer"
+                onClick={ (event) => minusItem(event) }
+              >
+                <FaMinus
+                  size={ 8 }
+                />
+              </div>
             </div>
           </div>
         );
@@ -187,7 +347,7 @@ const JsonViewTree: FC<JsonViewTreeProps> = ({
     }
   };
 
-  return renderTree(data, keyName);
+  return renderTree(valueName, keyName);
 };
 
 export { JsonViewTree };

@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useState } from 'react';
+import { FC , useState } from 'react';
 import { FaBookOpen, FaCode, FaCopy, FaFileDownload, FaIndent, FaLess } from "react-icons/fa";
 
 import { formattedDateNow } from "@/utils/dates";
@@ -15,11 +15,13 @@ const indents = [1, 2, 3, 4, 5, 6, 8, 10];
 
 type JsonOutputProps = {
   data: string;
+  setData: (data: any) => void;
   selectedNodeTypes: selectedTreeNodesInterface;
 }
 
 const JsonOutput: FC<JsonOutputProps> = ({
   data,
+  setData,
   selectedNodeTypes,
 }) => {
   const [previewing, setPreviewing] = useState<boolean>(false);
@@ -55,6 +57,7 @@ const JsonOutput: FC<JsonOutputProps> = ({
   return (
     <JsonView
       data={ data }
+      setData={ setData }
       tooltips={
         <TooltipWrapper>
           {
@@ -69,7 +72,7 @@ const JsonOutput: FC<JsonOutputProps> = ({
                 <TooltipButton
                   icon={ <FaIndent /> }
                   onClick={ updateIndent }
-                  tipText={`Indent to ${indents[indentIndex + 1]} tab space`}
+                  tipText={ `Indent to ${indents[indentIndex + 1]} tab space` }
                   resultText={ `${indents[indentIndex]} tab space` }
                 /> : null
               }

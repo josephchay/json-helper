@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useEffect, useRef, useState } from "react";
-import { FaLock, FaLockOpen, FaCopy, FaEdit, FaEye, FaUpload } from "react-icons/fa";
+import { FaLock, FaLockOpen, FaCopy, FaEdit, FaEye, FaUpload, FaSyncAlt } from "react-icons/fa";
 
 import { jsonDataInterface } from "@/interfaces/jsonDataInterface";
 import { TooltipButton } from "@/app/(main)/_components/tooltips/TooltipButton";
@@ -25,7 +25,7 @@ export const JsonInput: FC<JsonInputProps> = ({
   const [editable, setEditable] = useState<boolean>(true);
   const [locked, setLocked] = useState<boolean>(false);
 
-  const handleChange = () => {
+  const updateData = () => {
     try {
       const parsed = JSON.parse(ref.current?.value as string);
       setData(() => ({
@@ -40,6 +40,10 @@ export const JsonInput: FC<JsonInputProps> = ({
       }));
       setInvalidInput(true);
     }
+  }
+
+  const handleChange = () => {
+    updateData();
   }
 
   const resetButtons = () => {
@@ -86,6 +90,12 @@ export const JsonInput: FC<JsonInputProps> = ({
               <CopyTooltipButton
                 icon={ <FaCopy /> }
                 data={ ref.current?.value as string }
+              />
+              <TooltipButton
+                icon={ <FaSyncAlt /> }
+                onClick={ updateData }
+                tipText="Force Reparse"
+                resultText="Reparsed"
               />
               <TooltipButton
                 icon={ editable ? <FaEye /> : <FaEdit /> }

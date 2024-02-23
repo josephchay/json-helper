@@ -10,7 +10,7 @@ import { LegendItem } from "@/app/(main)/_components/legends/LegendItem";
 import { JsonFieldWrapper } from "@/app/(main)/_components/fields/JsonFieldWrapper";
 import { Protocol } from "@/app/(main)/_components/Protocol";
 import { selectedTreeNodesInterface } from "@/interfaces/selectedTreeNodesInterface";
-import {BreadcrumbWrapper} from "@/app/(main)/_components/breadcrumbs/BreadcrumbWrapper";
+import { BreadcrumbWrapper } from "@/app/(main)/_components/breadcrumbs/BreadcrumbWrapper";
 
 export default function Home() {
   const [jsonData, setJsonData] = useState<jsonDataInterface>({
@@ -72,6 +72,7 @@ export default function Home() {
         />
         <JsonOutput
           data={ jsonData.duplicate }
+          setData={ setJsonData }
           selectedNodeTypes={ selectedNodeTypes }
         />
       </JsonFieldWrapper>

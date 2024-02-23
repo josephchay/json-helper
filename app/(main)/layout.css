@@ -1,13 +1,3 @@
-.collapsible span.arrow-indicator {
-  color: #888;
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 11px;
-  line-height: 1;
-}
-
 span.colon::before {
   content: ':';
   display: inline-block;
