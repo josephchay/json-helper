@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, Dispatch, FC, ReactNode, SetStateAction, useState } from "react";
+import {ChangeEvent, Dispatch, FC, ReactNode, SetStateAction, useEffect, useState} from "react";
+import {parseJSON, stringifyJSON} from "@/utils/json";
 
 type JsonFilePickerProps = {
   icon: ReactNode;
@@ -8,6 +9,8 @@ type JsonFilePickerProps = {
   tipText: string;
   resultText: string;
   setData: Dispatch<SetStateAction<any>>;
+  loadSample: boolean;
+  sampleFilePath: string;
 };
 
 export const FileUploadTooltipButton: FC<JsonFilePickerProps> = ({
@@ -16,6 +19,8 @@ export const FileUploadTooltipButton: FC<JsonFilePickerProps> = ({
   tipText,
   resultText,
   setData,
+  loadSample,
+  sampleFilePath,
  }) => {
   const [clicked, setClicked] = useState<boolean>(false);
   const [uploaded, setUploaded] = useState<boolean>(false);
@@ -24,6 +29,17 @@ export const FileUploadTooltipButton: FC<JsonFilePickerProps> = ({
   const [tipTimeout, setTipTimeout] = useState<NodeJS.Timeout | null>(null);
 
   const [resultComplete, setResultComplete] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (loadSample) {// Load sample data
+      fetch(sampleFilePath)
+        .then((response) => response.json())
+        .then((data) => {
+          updateData(data);
+          updateInputField(stringifyJSON(data));
+        });
+    }
+  }, []);
 
   const handleMouseOver = () => {
     if (tipTimeout) {
@@ -62,9 +78,8 @@ export const FileUploadTooltipButton: FC<JsonFilePickerProps> = ({
     }
   }
 
-  const parseAndDisplayJson = (jsonInputValue: string) => {
+  const updateData = (jsonObj: any) => {
     try {
-      const jsonObj = JSON.parse(jsonInputValue);
       setData(() => ({
         original: jsonObj,
         duplicate: jsonObj,
@@ -75,10 +90,12 @@ export const FileUploadTooltipButton: FC<JsonFilePickerProps> = ({
         duplicate: '',
       }));
     }
-
-    const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
-    jsonInput.value = jsonInputValue;
   };
+
+  const updateInputField = (jsonText: string) => {
+    const jsonInput = document.getElementById('jsonInput') as HTMLTextAreaElement;
+    jsonInput.value = jsonText;
+  }
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -90,7 +107,8 @@ export const FileUploadTooltipButton: FC<JsonFilePickerProps> = ({
     reader.onload = function (e) {
       const content = e.target?.result;
       const jsonInputValue = content as string;
-      parseAndDisplayJson(jsonInputValue);
+      updateData(parseJSON(jsonInputValue));
+      updateInputField(jsonInputValue);
     };
 
     reader.readAsText(file);

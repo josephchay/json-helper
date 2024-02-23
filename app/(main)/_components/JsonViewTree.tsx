@@ -34,7 +34,6 @@ type JsonViewTreeProps = {
   keyPath: string;
 };
 
-let iiii = 0;
 const JsonViewTree: FC<JsonViewTreeProps> = ({
   data,
   setData,

@@ -3,6 +3,7 @@
 import { FC, useEffect, useRef, useState } from "react";
 import { FaLock, FaLockOpen, FaCopy, FaEdit, FaEye, FaUpload, FaSyncAlt } from "react-icons/fa";
 
+import { LOAD_SAMPLE_DATA, SAMPLE_DATA_PATH } from "@/constants/locals";
 import { jsonDataInterface } from "@/interfaces/jsonDataInterface";
 import { TooltipButton } from "@/app/(main)/_components/tooltips/TooltipButton";
 import { TooltipWrapper } from "@/app/(main)/_components/tooltips/TooltipWrapper";
@@ -118,6 +119,8 @@ export const JsonInput: FC<JsonInputProps> = ({
           tipText="Upload file"
           resultText="Uploaded"
           setData={ setData }
+          loadSample={ LOAD_SAMPLE_DATA }
+          sampleFilePath={ SAMPLE_DATA_PATH }
         />
       </TooltipWrapper>
     </div>
